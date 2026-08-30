@@ -1,0 +1,8 @@
+{
+  "_comment": "Point d'extension pour brancher ultérieurement les horaires REELS de maree. Les donnees de courant (currents_563.json) sont exprimees en heures relatives a la pleine mer (PM) du port de reference. Pour convertir une date/heure d'horloge en heure relative PM/BM, renseignez ici les horaires observes/predits de PM et BM du port de reference, puis utilisez model.clockToRelativeHour() (voir js/model.js). Aucune donnee de maree n'est fournie par defaut : le SHOM ne livre que les champs de courant, pas les heures de maree.",
+  "reference_port": "Roscoff",
+  "tide_reference": "PM",
+  "timezone": "Europe/Paris",
+  "high_waters": [],
+  "low_waters": []
+}

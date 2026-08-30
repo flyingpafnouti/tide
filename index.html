@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Courants de marée — Trégastel / Bretagne-Nord (SHOM 563)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="titles">
+      <h1>Courants de marée — Trégastel &amp; Bretagne-Nord</h1>
+      <p id="refInfo" class="subtitle">Atlas SHOM 563 · référence PM de Roscoff</p>
+    </div>
+  </header>
+
+  <div id="status" class="status">Initialisation…</div>
+
+  <main class="layout">
+    <section id="map" aria-label="Carte des courants"></section>
+
+    <aside class="panel">
+      <div class="control-block">
+        <div class="hour-display">
+          <span class="hour-value" id="hourLabel">PM</span>
+          <span class="hour-caption">heure relative à la pleine mer</span>
+        </div>
+        <input type="range" id="hourRange" min="-6" max="6" step="0.1" value="0"
+               aria-label="Heure relative à la pleine mer">
+        <div class="range-scale"><span>PM−6h</span><span>PM</span><span>PM+6h</span></div>
+        <div class="btn-row">
+          <button id="prevBtn" type="button" title="Heure précédente (←)">◀ −1h</button>
+          <button id="playBtn" type="button" aria-pressed="false">▶ Animer</button>
+          <button id="nextBtn" type="button" title="Heure suivante (→)">+1h ▶</button>
+        </div>
+      </div>
+
+      <div class="control-block">
+        <label class="coef-label" for="coefRange">
+          Coefficient de marée : <strong id="coefLabel">95</strong>
+        </label>
+        <input type="range" id="coefRange" min="20" max="120" step="1" value="95"
+               aria-label="Coefficient de marée">
+        <div class="range-scale"><span>20</span><span>45 ME</span><span>95 VE</span><span>120</span></div>
+      </div>
+
+      <div class="control-block realtide">
+        <div class="rt-title">🕐 Date &amp; heure d'horloge</div>
+        <label class="rt-lbl" for="dtInput">Jour &amp; heure</label>
+        <input type="datetime-local" id="dtInput" class="rt-dt">
+        <input type="range" id="todRange" min="0" max="1439" step="5" value="720"
+               aria-label="Heure de la journée">
+        <div class="range-scale"><span>00:00</span><span id="todLabel">12:00</span><span>24:00</span></div>
+        <button id="nowBtn" type="button" class="now-btn">Maintenant</button>
+        <div id="nowInfo" class="now-info">Choisissez un jour et une heure : l'heure relative à la PM de Roscoff et le coefficient sont calculés automatiquement.</div>
+        <div class="rt-credit">Marées : api-maree.fr (CC BY · Ifremer/PREVIMER)</div>
+      </div>
+
+      <div class="control-block">
+        <div class="rt-title">🌊 Hauteur d'eau — Ploumanac'h</div>
+        <div id="tideGraph" class="tide-graph"><div class="tg-msg">Sélectionnez un jour pour afficher la courbe.</div></div>
+      </div>
+
+      <div id="count" class="count">—</div>
+      <div id="legend" class="legend"></div>
+
+      <details class="about">
+        <summary>À propos des données &amp; méthode</summary>
+        <p>Source : <strong>SHOM</strong>, « Les courants de marée des côtes de
+        France (Manche/Atlantique) », éd. 2005, atlas <strong>563 Bretagne-Nord</strong>.
+        Composantes fournies heure par heure de PM−6h à PM+6h, en vive-eau
+        (coef 95) et morte-eau (coef 45).</p>
+        <p><strong>Interpolations</strong> (les seules effectuées, documentées) :
+        linéaire en temps entre deux heures entières, et linéaire par coefficient
+        entre morte-eau et vive-eau. Aucune donnée n'est fabriquée.</p>
+        <p><strong>Référence de marée</strong> : l'heure relative (PM−X) et le
+        graphe sont exprimés par rapport à la <strong>PM de Ploumanac'h</strong>
+        (port local). L'atlas de <em>courants</em> étant tabulé sur la PM de
+        <strong>Roscoff</strong> (PM Ploumanac'h ≈ +27 min), un <strong>déphasage
+        de +27 min</strong> est appliqué à la lecture des courants pour aligner
+        correctement les flèches sur la référence Ploumanac'h. (Valeur nominale
+        fixe ; le décalage réel varie de quelques minutes selon la marée.)</p>
+        <p><strong>Extension marées réelles</strong> : renseigner les horaires de
+        PM/BM dans <code>data/tide_ports.json</code> puis utiliser
+        <code>model.clockToRelativeHour()</code>.</p>
+      </details>
+    </aside>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
