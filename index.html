@@ -46,6 +46,20 @@
         <div class="range-scale"><span>20</span><span>45 ME</span><span>95 VE</span><span>120</span></div>
       </div>
 
+      <div class="control-block">
+        <div class="rt-title">🗺️ Fond de carte</div>
+        <div class="btn-row seg">
+          <button id="baseOsm" type="button">Plan</button>
+          <button id="baseAerial" type="button" class="active">Vue aérienne</button>
+        </div>
+        <label class="coef-label base-op-lbl" for="baseOpacity">
+          Opacité du fond : <strong id="baseOpacityLabel">100 %</strong>
+        </label>
+        <input type="range" id="baseOpacity" min="0" max="100" step="5" value="100"
+               aria-label="Opacité du fond de carte">
+        <div class="range-scale"><span>0 %</span><span>100 %</span></div>
+      </div>
+
       <div class="control-block realtide">
         <div class="rt-title">🕐 Date &amp; heure d'horloge</div>
         <label class="rt-lbl" for="dtInput">Jour &amp; heure</label>

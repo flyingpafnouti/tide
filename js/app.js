@@ -31,10 +31,19 @@ const els = {
   todRange: document.getElementById('todRange'),
   todLabel: document.getElementById('todLabel'),
   tideGraph: document.getElementById('tideGraph'),
+  baseOsm: document.getElementById('baseOsm'),
+  baseAerial: document.getElementById('baseAerial'),
+  baseOpacity: document.getElementById('baseOpacity'),
+  baseOpacityLabel: document.getElementById('baseOpacityLabel'),
 };
 
 const tide = new TideService(API_MAREE_KEY);
 const tideGraph = new TideGraph(els.tideGraph);
+
+// Fonds de carte + opacite
+let baseLayers = null;
+let currentBaseName = 'aerial';
+let baseOpacity = 1;
 
 // Dephasage PM Ploumanac'h -> PM Roscoff. Les marees affichees (PM-X, graphe)
 // sont referencees a Ploumanac'h ; l'atlas de COURANTS 563 est tabule sur
@@ -285,6 +294,11 @@ function wireControls() {
     update();
   });
 
+  // Fond de carte + opacite
+  els.baseOsm.addEventListener('click', () => setBase('osm'));
+  els.baseAerial.addEventListener('click', () => setBase('aerial'));
+  els.baseOpacity.addEventListener('input', () => setBaseOpacity(parseInt(els.baseOpacity.value, 10) / 100));
+
   // Selection date/heure d'horloge -> maree
   els.dtInput.value = toLocalInputValue(new Date());
   syncTodFromDate(new Date());
@@ -302,11 +316,38 @@ function wireControls() {
 
 function initMap() {
   map = L.map('map', { zoomControl: true });
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 18,
-    attribution: '&copy; OpenStreetMap · Courants © SHOM 2005',
-  }).addTo(map);
+  baseLayers = {
+    osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap · Courants © SHOM 2005',
+    }),
+    aerial: L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics · Courants © SHOM 2005',
+      }),
+  };
+  baseLayers[currentBaseName].setOpacity(baseOpacity).addTo(map);
   return map;
+}
+
+// Bascule le fond de carte (plan / vue aerienne) en conservant l'opacite.
+function setBase(name) {
+  if (!baseLayers[name] || name === currentBaseName) return;
+  map.removeLayer(baseLayers[currentBaseName]);
+  currentBaseName = name;
+  baseLayers[name].setOpacity(baseOpacity).addTo(map);
+  baseLayers[name].bringToBack(); // rester sous les fleches
+  els.baseOsm.classList.toggle('active', name === 'osm');
+  els.baseAerial.classList.toggle('active', name === 'aerial');
+}
+
+// Opacite du fond de carte (0..1). Un fond attenue met en valeur les fleches.
+function setBaseOpacity(v) {
+  baseOpacity = Math.max(0, Math.min(1, v));
+  baseLayers[currentBaseName].setOpacity(baseOpacity);
+  els.baseOpacityLabel.textContent = Math.round(baseOpacity * 100) + ' %';
+  els.baseOpacity.value = String(Math.round(baseOpacity * 100));
 }
 
 async function main() {

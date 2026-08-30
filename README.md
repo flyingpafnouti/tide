@@ -15,6 +15,8 @@ des données officielles du **SHOM**.
   via api-maree.fr, clé gardée côté serveur).
 - **Graphe de hauteur d'eau à Ploumanac'h** dans le panneau, avec PM/BM et curseur
   suivant l'instant sélectionné.
+- **Fond de carte** au choix (Plan OpenStreetMap / **Vue aérienne** Esri) et
+  **curseur d'opacité** du fond pour faire ressortir les flèches de courant.
 - Mise à jour immédiate de la visualisation.
 
 ## Lancer l'application (statique)
